@@ -43,7 +43,7 @@ data_path 와 logs_path 에 설정한 경로에 디렉토리가 반드시 존재
 구동 시 설정 파일을 로드하는 -e 옵션을 추가로 설정해줍니다.  
 예시 : ./memcached -d -v -r -p 11500 -e config_file=engines/default/default_engine.conf -E .libs/default_engine.so
 
-구동 로그에 아래 로그가 반드시 나와야함.
+구동 로그에 아래 로그가 반드시 나와야합니다.
 ```
 ITEM change log module initialized.
 ITEM module initialized.
