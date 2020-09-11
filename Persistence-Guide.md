@@ -1,6 +1,6 @@
 ## Compile
 
-기존 컴파일 방법과 동일합니다.
+master branch 컴파일 방법과 동일합니다.
 
 ## Run
 
