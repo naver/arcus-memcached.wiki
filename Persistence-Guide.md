@@ -121,3 +121,5 @@ VALUE 0 1
 2 e1
 END
 ```
+
+많은 요청에서의 테스트를 하고 싶다면 shell script 또는 arcus-client (https://github.com/naver/arcus-java-client, https://github.com/naver/arcus-c-client) 를 사용하는 것을 추천드립니다.
