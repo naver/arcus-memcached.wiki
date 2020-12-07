@@ -1,6 +1,5 @@
 ## Compile
-
-master branch 컴파일 방법과 동일합니다.
+configure 시에 --enable-persistence 를 추가해야 합니다.
 
 ## Run
 
