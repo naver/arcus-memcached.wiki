@@ -13,7 +13,7 @@
 | `-s <file>` | UNIX socket path |  |  |
 | `-a <mask>` | mask for UNIX socket | 0700 | in octal |
 | `-l <ip_addr>` | interface to listen on | INADDR_ANY(모든 주소) |  |
-| `-d` | 백그라운드 실행 |  |  |
+| `-d` | 백그라운드 실행 (`-r` 옵션과 함께 사용해야 함) |  |  |
 | `-r` | maximize core file limit |  |  |
 | `-u <username>` | `<username>`이 실행한 것으로 가정 |  | root 실행 시 |
 | `-c` | max simultaneous connections | 1024 |  |
