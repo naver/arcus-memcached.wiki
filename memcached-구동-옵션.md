@@ -42,7 +42,7 @@
 | `-g` | sticky(gummed) memory limit | 0 | MB 단위 |
 | `-f <factor>` | chunk size growth factor | 1.25 |  |
 | `-n <bytes>` | minimum space allocated for key+value+flags | 48 |  |
-| `-D <char>` | Use `<char>` as the delimiter between key prefixes and IDs. This is used for per-prefix stats reporting. The default is ":" (colon). If this option is specified, stats collection is turned on automatically; if not, then it may be turned on by sending the "stats detail on" command to the server. |  |  |
+| `-D <char>` | Use `<char>` as the delimiter between key prefixes and IDs. This is used for per-prefix stats reporting. The default is ":" (colon). If this option is specified, stats collection is turned on automatically; if not, then it may be turned on by sending the "stats detail on" command to the server. (+ `detail_enabled = 1`) |  |  |
 | `-L` | Try to use large memory pages (if available). Increasing the memory page size could reduce the number of TLB misses and improve the performance. In order to get large pages from the OS, memcached will allocate the total item-cache in one large chunk. |  |  |
 | `-C` | Disable use of CAS |  |  |
 | `-I` | Override the size of each slab page. Adjusts max item size | 1mb | min: 1k, max: 128m |
