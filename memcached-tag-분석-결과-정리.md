@@ -19,6 +19,6 @@ prefix는 key의 일부분으로 확인할 수 있지만 tag는 key에 드러나
 
 ### arcus-memcached에 적용한다면
 - collection을 이미 사용하고 있으므로 별도의 tree 구조를 구현할 필요는 없을 것으로 보입니다.
-- 현재 Cache 동기화 구현 시 `column 변경 => item update` 형태로 동작하여 key->tag 방향 참조는 사용하지 않으므로  
-`arcus:tag-<tagname>`를 key로, 해당 태그에 속한 item의 key들을 value로 갖는 set 또는 list를 두어 사용하면  
-tag 기능을 구현할 수 있습니다.
+
+- `arcus:tag-<tagname>`를 key로, 해당 태그에 속한 item의 key들을 value로 갖는 형태의
+set 또는 list를 두어 사용하면 tag 기능을 구현할 수 있습니다.
