@@ -1,0 +1,135 @@
+# libevent 헤더와 라이브러리 버전 차이로 인한 Segmentation Fault
+
+### libevent-1.4.13-stable
+바이너리에 링크되는 libevent shared object file은 아래와 같은 `event` 구조체를 바탕으로 구현되어 있습니다.
+```c
+struct event {
+	TAILQ_ENTRY (event) ev_next;
+	TAILQ_ENTRY (event) ev_active_next;
+	TAILQ_ENTRY (event) ev_signal_next;
+	unsigned int min_heap_idx;	/* for managing timeouts */
+
+	struct event_base *ev_base;
+
+	int ev_fd;
+	short ev_events;
+	short ev_ncalls;
+	short *ev_pncalls;	/* Allows deletes in callback */
+
+	struct timeval ev_timeout;
+
+	int ev_pri;		/* smaller numbers are higher priority */
+
+	void (*ev_callback)(int, short, void *arg);
+	void *ev_arg;
+
+	int ev_res;		/* result passed to event callback */
+	int ev_flags;
+};
+```
+
+### libevent-2.1.12-stable
+memcached 빌드 시 사용되는 libevent 헤더 파일에는 아래와 같은 `event` 구조체가 정의되어 있습니다.
+```c
+struct event {
+	struct event_callback ev_evcallback;
+
+	/* for managing timeouts */
+	union {
+		TAILQ_ENTRY(event) ev_next_with_common_timeout;
+		int min_heap_idx;
+	} ev_timeout_pos;
+	evutil_socket_t ev_fd;
+
+	struct event_base *ev_base;
+
+	union {
+		/* used for io events */
+		struct {
+			LIST_ENTRY (event) ev_io_next;
+			struct timeval ev_timeout;
+		} ev_io;
+
+		/* used by signal events */
+		struct {
+			LIST_ENTRY (event) ev_signal_next;
+			short ev_ncalls;
+			/* Allows deletes in callback */
+			short *ev_pncalls;
+		} ev_signal;
+	} ev_;
+
+	short ev_events;
+	short ev_res;		/* result passed to event callback */
+	struct timeval ev_timeout;
+};
+```
+
+## Process 구동부터 segmentation fault 발생까지
+1. event 구조체 초기화
+
+   ```c
+   // struct event_base *main_base = event_base_new();
+   /* ... */
+
+   /* new connection */
+   event_set(&c->event, sfd, event_flags, event_handler, (void *)c);
+   event_base_set(main_base, &c->event);
+   ```
+   캐시 서버 구동 후 새로운 connection이 생성되면, memcached는 위와 같이 libevent의 함수를 호출하여 event 구조체를 초기화하게 됩니다.
+
+   이때, 함수의 구현은 링크된 shared object(v1.4.13) 내부의 구현을 사용하게 되므로 `c->event`는 1.4.13 version의 구조에 맞는 값을 가지게 되고,  
+   memcached가 이해하고 있는 event 구조체(v2.1.12)와 mismatch 발생합니다.
+
+2. `update_event()`
+   ```c
+   struct event_base *base = c->event.ev_base;  // invalid value
+   event_set(&c->event, c->sfd, new_flags, event_handler, (void *)c);
+   event_base_set(base, &c->event);  /* SEGMENTATION FAULT */
+   ```
+   위와 같이 event 구조체가 잘못 초기화된 상황에서 일정 개수(`-R` option에 의해 결정, default=20)의 요청을 처리하는 시점에  
+   memcached는 새로운 event를 가져오기 위해 `update_event()` 호출하는데, 이 때 event 구조체에 포함된 `ev_base`를 인자로 넘기고 있습니다.
+
+   memcached는 2.1.12 version의 헤더를 바탕으로 event 구조체를 해석하므로, `c->event.ev_base` 주소에는 event_base 구조체가 아닌 잘못된 값이 위치한 상태이고, 이를 인자로 넘기면서 문제 발생하게 됩니다.
+
+## libevent 헤더와 라이브러리에 차이가 발생한 이유
+설치 과정 중 `./configure` 수행 시 인자에 따라서 컴파일에 사용할 헤더와 라이브러리를 탐색하게 됩니다.
+이 때 탐색 우선 순위는 다음과 같습니다.
+1. `--with-libevent` 또는 `--with-zookeeper`에 의해 지정된 경로
+2. `(system path)`: gcc 기본 참조 경로
+3. `--prefix`에 의해 지정된 경로
+
+이를 바탕으로 문제가 발생하는 시나리오는 다음과 같습니다.
+- `libevent`와 `zookeeper`가 동일 경로에 설치된 상태
+  ```
+  <target_path>
+  ├── include
+  │   ├── event.h
+  │   └── zookeeper
+  │       └── zookeeper.h
+  └── lib
+      ├── libevent-2.1.so.7
+      └── libzookeeper_mt-3.5.9-p3.so.2
+  ```
+- `libevent`가 system path에 설치된 상태
+
+1. `./configure --prefix=<target_path>` 명령 수행
+2. libevent 설치 위치 탐색
+
+   1. `--with-libevent` option 설정하지 않았으므로 pass
+   2. gcc 기본 탐색 경로에서 libevent 발견
+   gcc 컴파일 옵션 추가하지 않음
+
+3. zookeeper 설치 위치 탐색
+   1. `--with-zookeeper` option 설정하지 않았으므로 pass
+   2. gcc 기본 탐색 경로에서 zookeeper 발견 실패
+   3. `--prefix` 위치에서 zookeeper 발견
+   gcc 컴파일 옵션 추가 `gcc -I <target_path>/include/zookeeper -L <target_path>/lib`
+
+4. `make` 수행
+   1. gcc는 `-I` option 또는 `-L` option이 지정된 경우 해당 경로를 우선 탐색하고, 발견하지 못한 경우 기본 경로 탐색
+      - 헤더
+        1.  `-I` 위치에서 zookeeper 헤더 발견 / libevent 헤더 발견 실패
+        2.  system path에서 libevent 헤더 발견
+      - 라이브러리
+        1.  `-L` 위치에서 zookeeper.so 발견 / libevent.so 발견
