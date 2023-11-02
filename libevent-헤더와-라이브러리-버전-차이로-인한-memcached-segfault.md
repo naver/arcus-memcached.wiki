@@ -110,14 +110,21 @@ struct event {
      ```
      <target_path>
      ├── include
-     │   ├── event.h
+     │   ├── event.h (libevent 1.14.3)
      │   └── zookeeper
      │       └── zookeeper.h
      └── lib
-         ├── libevent-2.1.so.7
+         ├── libevent-1.14.3.so
          └── libzookeeper_mt-3.5.9-p3.so.2
      ```
-   - `libevent`가 system path에 설치된 상태
+   - `libevent`가 system path에 이미 설치된 상태
+     ```
+     <system_path>
+     ├── include
+     │   └── event.h (libevent 2.1.12)
+     └── lib
+         └── libevent-2.1.12.so
+     ```  
 
 2. `./configure --enable-zk-integration --prefix=<target_path>` 명령 수행
    1. libevent 설치 위치 탐색
@@ -134,9 +141,9 @@ struct event {
 gcc는 `-I` option 또는 `-L` option이 지정된 경우 해당 경로를 우선 탐색하고, 발견하지 못한 경우에 한해 기본 경로 탐색
    - 헤더
      1.  `-I` 위치에서 zookeeper 헤더 발견 / libevent 헤더 발견 실패
-     2.  system path에서 libevent 헤더 발견
+     2.  system path에서 libevent 2.1.12 버전의 헤더 발견
    - 라이브러리
-     1.  `-L` 위치에서 zookeeper.so 발견 / libevent.so 발견
+     1.  `-L` 위치에서 zookeeper.so 발견 / libevent.1.4.13.so 발견
 
 4. 결과적으로 libevent의 헤더는 `./configure` 수행 결과와 동일하게 system path를 사용하지만,  
 라이브러리는 zookeeper에 의해 추가된 `-L` option의 영향을 받아 prefix 경로의 라이브러리를 사용하게 됩니다.
