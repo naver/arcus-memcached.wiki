@@ -151,8 +151,8 @@ gcc는 `-I` option 또는 `-L` option이 지정된 경우 해당 경로를 우�
 ## 위와 같은 문제 발생하지 않게 하려면
 1. `./configure` 수행 시 `--with-libevent=<path>` option 사용
    - `--with-libevent` 설정하는 경우 system path보다 지정된 경로를 먼저 탐색하고 `-I`와 `-L` 옵션을 추가하기 때문에 문제 발생하지 않게 됩니다.
-2. 다음 릴리즈 버전 사용
+2. 다음 릴리즈 버전(>1.13.4) 사용
    - 이번 문제 확인 이후로 라이브러리 탐색 순서를 변경하였습니다.
      - 기존: `--with-libevent=<path>` => `(system path)` => `--prefix=<path>`
      - 변경: `--with-libevent=<path>` => `--prefix=<path>` => `(system path)`
-   - 다음 릴리즈(>1.13.4) 버전부터는 prefix에 libevent가 설치되어 있는 경우 system path를 탐색하지 않습니다.
+   - 따라서, prefix에 libevent가 설치되어 있는 경우 system path를 탐색하지 않습니다.
