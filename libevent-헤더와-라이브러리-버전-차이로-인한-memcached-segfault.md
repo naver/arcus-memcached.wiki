@@ -85,8 +85,7 @@ struct event {
    ```
    캐시 서버 구동 후 새로운 connection이 생성되면, memcached는 위와 같이 libevent의 함수를 호출하여 event 구조체를 초기화하게 됩니다.
 
-   이때, 함수의 구현은 링크된 shared object(v1.4.13) 내부의 구현을 사용하게 되므로 `c->event`는 1.4.13 version의 구조에 맞는 값을 가지게 되고,  
-   memcached가 이해하고 있는 event 구조체(v2.1.12)와 mismatch 발생합니다.
+   이때, 함수의 구현은 링크된 shared object(v1.4.13) 내부의 구현을 사용하게 되므로 `c->event`는 1.4.13 version의 구조에 맞는 값을 가지게 되고, memcached가 이해하고 있는 event 구조체(v2.1.12)와 mismatch 발생합니다.
 
 2. `update_event()`
    ```c
@@ -94,10 +93,9 @@ struct event {
    event_set(&c->event, c->sfd, new_flags, event_handler, (void *)c);
    event_base_set(base, &c->event);  /* SEGMENTATION FAULT */
    ```
-   위와 같이 event 구조체가 잘못 초기화된 상황에서 일정 개수(`-R` option에 의해 결정, default=20)의 요청을 처리하는 시점에  
-   memcached는 새로운 event를 가져오기 위해 `update_event()` 호출하는데, 이 때 event 구조체에 포함된 `ev_base`를 인자로 넘기고 있습니다.
+   위와 같이 event 구조체가 잘못 초기화된 상황에서 일정 개수(`-R` option에 의해 결정, default=20)의 요청을 처리하는 시점에 memcached는 새로운 event를 가져오기 위해 `update_event()` 호출하는데, 이 때 event 구조체에 포함된 `ev_base`를 인자로 넘기고 있습니다.
 
-   memcached는 2.1.12 version의 헤더를 바탕으로 event 구조체를 해석하므로, `c->event.ev_base` 위치에는 event_base 구조체가 아닌 다른 값이 위치한 상태이고, 이를 인자로 넘기면서 문제 발생하게 됩니다.
+   memcached는 2.1.12 version의 헤더를 바탕으로 event 구조체를 해석하므로, `c->event.ev_base` 위치에는 event_base 구조체가 아닌 다른 값이 위치한 상태이고, 이를 인자로 넘기면서 segfault 문제가 발생하게 됩니다.
 
 ## libevent 헤더와 라이브러리에 차이가 발생한 이유
 설치 과정 중 `./configure` 수행 시 인자에 따라서 컴파일에 사용할 헤더와 라이브러리를 탐색하게 됩니다.
