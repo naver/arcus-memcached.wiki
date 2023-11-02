@@ -1,6 +1,6 @@
 ## memcached segfault 개요
 
-아래와 같이 컴파일 된 memcached 사용할 경우, segmentation fault 발생
+아래와 같이 컴파일하여 생성한 memcached 사용할 경우, segmentation fault 발생
 
 - libevent 2.1.12 헤더 파일을 이용하여 컴파일하고 `memcached.o` 파일 생성
 - libevent 1.4.13 라이브러리와 링크하여 `memcached` 실행 파일 생성
