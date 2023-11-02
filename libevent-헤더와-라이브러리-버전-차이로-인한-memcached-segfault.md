@@ -8,7 +8,7 @@
 ## libevent version에 따른 구조체 차이
 
 ### libevent-1.4.13-stable
-바이너리에 링크되는 libevent 라이브러리 파일(libevent-1.4.13.so)은 아래와 같은 `event` 구조체를 바탕으로 구현되어 있습니다.
+memcached 바이너리에 링크되는 libevent 라이브러리 파일(libevent-1.4.13.so)은 아래와 같은 `event` 구조체를 바탕으로 구현되어 있습니다.
 ```c
 struct event {
 	TAILQ_ENTRY (event) ev_next;
@@ -36,7 +36,7 @@ struct event {
 ```
 
 ### libevent-2.1.12-stable
-memcached 빌드 시 사용되는 libevent 헤더 파일(event.h)에는 아래와 같은 event 구조체가 정의되어 있습니다.
+memcached 바이너리 컴파일 시 사용된 libevent 헤더 파일(event.h)에는 아래와 같은 event 구조체가 정의되어 있습니다.
 ```c
 struct event {
 	struct event_callback ev_evcallback;
