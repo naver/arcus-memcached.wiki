@@ -5,7 +5,7 @@
 - libevent 2.1.12 헤더 파일을 이용하여 컴파일하고 `memcached.o` 파일 생성
 - libevent 1.4.13 라이브러리와 링크하여 `memcached` 바이너리 파일 생성
 
-## libevent version에 따른 구조체 차이
+## libevent 버전에 따른 구조체 차이
 
 ### libevent-1.4.13-stable
 memcached 바이너리에 링크되는 libevent 라이브러리 파일(libevent-1.4.13.so)은 아래와 같은 `event` 구조체를 바탕으로 구현되어 있습니다.
