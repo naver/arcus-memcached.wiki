@@ -36,7 +36,7 @@ struct event {
 ```
 
 ### libevent-2.1.12-stable
-memcached 바이너리 컴파일 시 사용된 libevent 헤더 파일(event.h)에는 아래와 같은 event 구조체가 정의되어 있습니다.
+memcached 바이너리의 컴파일 시 사용된 libevent 헤더 파일(event.h)에는 아래와 같은 event 구조체가 정의되어 있습니다.
 ```c
 struct event {
 	struct event_callback ev_evcallback;
