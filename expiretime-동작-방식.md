@@ -84,11 +84,11 @@
                 // 30일을 초과할 때
                 if (exptime <= process_started)
                     return (rel_time_t)1;
-        				// 입력받은 exptime(unix time)에서 서버가 구동 시작한 값을 뺌.
+        	// 입력받은 exptime(unix time)에서 서버가 구동 시작한 값을 뺌.
                 return (rel_time_t)(exptime - process_started);
             } else {                           
                 // 30일 이하일 때
-        				// 입력받은 exptime에서 서버가 구동 이후 현재까지 흐른 시간을 더함.
+        	// 입력받은 exptime에서 서버가 구동 이후 현재까지 흐른 시간을 더함.
                 return (rel_time_t)(exptime + current_time);
             }
         }
