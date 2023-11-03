@@ -36,7 +36,7 @@
             - 자료형 : time_t (`long`)
             - 서버가 구동 시작한 시점의 unix 시간 저장
         - `current_time`
-            - 자료형 : rel_time (`uint32_t`)
+            - 자료형 : rel_time_t (`uint32_t`)
             - 서버가 갖는 `현재 시간`
             - 현재의 unix 시간에서 `process_started` 를 뺀 상대값
     - 위의 두 변수를 통해 아래의 방식으로 exptime을 상대값으로 변환
