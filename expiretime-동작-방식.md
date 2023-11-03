@@ -100,7 +100,7 @@
 - 클라이언트로부터 값을 전달받는 변수의 자료형은 64bit 정수형으로 변경 필요
 - 캐시에 저장되는 자료형은 32bit 정수형을 그대로 사용해도 무방
 
-### 저장된 exptime 을 다시 활용되는 경우
+### 저장된 exptime 을 다시 활용하는 경우
 
 - invalid item 검사 : `current_time (현재 시간)` 저장된 exptime을 초과했는지 여부에 따라 판별
 - `getattr` 명령 : 저장된 exptime에서 다시 `current_time` 을 빼서 앞으로 몇 초 후에 만료가 되는지 출력
