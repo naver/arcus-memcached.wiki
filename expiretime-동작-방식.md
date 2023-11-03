@@ -1,10 +1,9 @@
 ### ASCII 형태로 전달받은 exptime에 대한 서버의 동작 방식
 
 1. ASCII 문자열 형태의 exptime 수신
-2. 해당 ASCII 문자열을 `long`(64bit 정수형)타입으로 전환
-3. `long` 타입의 exptime을 `int32_t`(부호가 있는 32bit 정수형)으로 형변환
+2. 해당 exptime 문자열을 `long`(64bit 정수형)타입으로 읽은 후 `int32_t`(부호가 있는 32bit 정수형)으로 형변환
     - `long`을 더 작은 크기의 `int32_t`로 변환 → 상위 32bit의 데이터가 손실됨  (invalid data)
-        
+
         클라이언트가 `long` 을 사용하여 32bit 정수형을 초과하는 값을 전송하면, 제대로 된 동작이 불가.
         
     - 서버에서 이를 처리하는 코드(`safe_strtol`)
@@ -18,17 +17,15 @@
             long l = strtol(str, &endptr, 10); // ASCII 문자열을 long 형태로 변환
             if (errno == ERANGE)
                 return false;
-            if (isspace(*endptr) || (*endptr == '\0' && endptr != str))
-        		{
+            if (isspace(*endptr) || (*endptr == '\0' && endptr != str)) {
                 *out = l; // long 형태로 변환된 값을 int32_t 변수에 다시 넣음
                 return true;
             }
             return false;
         }
         ```
-        
 
-1. `int32_t` 타입의 exptime을 언제 만료되어야 하는지에 대한 상대적인 값으로 변환 후 캐시에 저장
+3. `int32_t` 타입의 exptime을 언제 만료되어야 하는지에 대한 상대적인 값으로 변환 후 캐시에 저장
     - 서버의 `현재 시간`은 unix 시간이 아닌 “**서버 프로그램이 구동 시작한 시점을 기준으로 흐른 시간(초)**”
     - 캐시에 저장되는 exptime은 서버가 가진 `현재 시간` 을 기준으로 계산
     - 이를 위해 서버는 아래의 두 가지 변수를 설정
