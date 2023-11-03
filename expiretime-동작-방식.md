@@ -45,11 +45,11 @@
             - 입력받은 exptime에서 `process_started` 를 뺀 값을 저장
             - example :
                 
-                클라이언트가 전송한 exptime = 1893423600
+                클라이언트가 전송한 exptime = 1577805000
                 
-                서버의 `process_started` = 1577804400
+                서버의 `process_started` = 1577804300
                 
-                →  캐시에 저장되는 exptime = 1893423600 - 1577804400 = 315619200
+                →  캐시에 저장되는 exptime = 1577805000 - 1577804300 = 700
                 
         - exptime ≤ 30days
             - 몇 초 후에 만료될 지를 입력받고 exptime을 설정한 경우
