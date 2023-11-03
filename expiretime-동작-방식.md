@@ -102,7 +102,7 @@
 
 ### 저장된 exptime 을 다시 활용하는 경우
 
-- invalid item 검사 : `current_time (현재 시간)` 저장된 exptime을 초과했는지 여부에 따라 판별
+- invalid item 검사 : `current_time (현재 시간)`이 cache item에 저장된 exptime을 초과했는지 여부에 따라 판별
 - `getattr` 명령 : 저장된 exptime에서 다시 `current_time` 을 빼서 앞으로 몇 초 후에 만료가 되는지 출력
     - 서버에서 이를 처리하는 코드(`human_readable_time`)
         
