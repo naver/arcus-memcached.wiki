@@ -26,31 +26,28 @@
         ```
 
 3. `int32_t` 타입의 exptime을 언제 만료되어야 하는지에 대한 상대적인 값으로 변환 후 캐시에 저장
-    - 서버의 `현재 시간`은 unix 시간이 아닌 “**서버 프로그램이 구동 시작한 시점을 기준으로 흐른 시간(초)**”
-    - 캐시에 저장되는 exptime은 서버가 가진 `현재 시간` 을 기준으로 계산
-    - 이를 위해 서버는 아래의 두 가지 변수를 설정
-        - `process_started`
+    - 캐시 서버는 아래의 두 가지 시간 변수를 설정
+        - 구동 시간 : `process_started`
             - 자료형 : time_t (`long`)
             - 서버가 구동 시작한 시점의 unix 시간 저장
-        - `current_time`
+        - 현재 시간 : `current_time`
             - 자료형 : rel_time_t (`uint32_t`)
-            - 서버가 갖는 `현재 시간`
-            - 현재의 unix 시간에서 `process_started` 를 뺀 상대값
-    - 위의 두 변수를 통해 아래의 방식으로 exptime을 상대값으로 변환
-        - exptime > 30days
-            - 클라이언트가 exptime을 unix 시간으로 사용한 경우
-            - 입력받은 exptime에서 `process_started` 를 뺀 값을 저장
+            - 서버가 **구동 후부터 현재까지 흐른 시간(초)** 을 보관
+            - libevent의 timer event 이용하여 매 1초마다 현재의 unix 시간에서 `process_started` 뺀 값을 저장
+
+    - 위의 두 변수를 통해 아래의 방식으로 exptime을 상대값으로 변환하여 저장
+        - exptime > 30days (클라이언트가 unix 시간 형태의 exptime을 설정한 경우)
+            - 입력받은 exptime에서 `process_started` 뺀 값을 저장
             - example :
                 
                 클라이언트가 전송한 exptime = 1577805000
+
+                서버의 `process_started`   = 1577804300
+
+                →  캐시에 저장되는 exptime  = 700 (1577805000 - 1577804300)
                 
-                서버의 `process_started` = 1577804300
-                
-                →  캐시에 저장되는 exptime = 700 (1577805000 - 1577804300)
-                
-        - exptime ≤ 30days
-            - 몇 초 후에 만료될 지를 입력받고 exptime을 설정한 경우
-            - 입력받은 exptime에서 `current_time` 을 합한 값을 저장
+        - exptime ≤ 30days (클라이언트가 몇 초 후에 만료될 지의 exptime을 설정한 경우)
+            - 입력받은 exptime에서 `current_time` 합한 값을 저장
             - example :
                 
                 클라이언트가 전송한 exptime = 600
@@ -58,7 +55,7 @@
                 서버의 `current_time` = 100
                 
                 →  캐시에 저장되는 exptime = 700 (600 + 100)
-                
+      
     - 두 경우 모두 서버 기준으로 만료되는 시간이 계산되며, 부호없는 32bit 정수형(`uint32_t`)으로 저장
         - 캐시에 저장하는 값이 unix 시간 자체가 아닌 **서버 구동 시간에 따른 상대적인 값**
             
