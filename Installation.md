@@ -62,6 +62,20 @@ sudo apt-get install build-essential libtool # Ubuntu
 ```
 ./deps/install.sh <target path>
 ```
+라이브러리가 정상 설치되면 아래와 같이 출력됩니다.
+```
+---------------------------------------------------
+ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: START
+---------------------------------------------------
+INSTALL PATH : ...
+LOG PATH : .../deps/install.log
+---------------------------------------------------
+[libevent-2.1.12-stable installation] .. SUCCEED
+[arcus-zookeeper-3.5.9-p3 installation] .. SUCCEED
+---------------------------------------------------
+ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: END
+---------------------------------------------------
+```
 
 ## 1. Build
 ```
