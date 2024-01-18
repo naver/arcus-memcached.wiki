@@ -1,18 +1,19 @@
 1.13.5 버전 이후로 추가된 arcus-memcached 설치 방법을 소개합니다.
 
 # Quickstart
-> - 아래 명령을 순차 실행하면 현재 경로(`$PWD`)에 arcus-memcached가 설치됩니다.
+> - 아래 명령을 순차 실행하면 사용자 홈 디렉토리에 arcus-memcached가 설치됩니다.
 > - 보다 구체적인 설치 방법 및 옵션은 다음 항목을 참고 바랍니다.
 ```
 wget https://github.com/naver/arcus-memcached/releases/download/1.13.5/arcus-memcached-1.13.5.tar.gz
 tar -zxvf arcus-memcached-1.13.5.tar.gz
 cd arcus-memcached-1.13.5
-./deps/install.sh $PWD
-./configure --enable-zk-integration --prefix=$PWD
+./deps/install.sh $HOME/arcus-memcached
+./configure --enable-zk-integration --prefix=$HOME/arcus-memcached
 make
 make install
+cd ..
 
-# $PWD/bin/memcached -E $PWD/lib/default_engine.so -p 11211 -v
+# ~/arcus-memcached/bin/memcached -E ~/arcus-memcached/lib/default_engine.so -p 11211 -v
 ```
 
 # Build & Install
