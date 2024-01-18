@@ -1,3 +1,13 @@
+### memcached 버전에 따른 exptime 설정 방식
+|                                            	|                   ~ 1.13.4                  	|                    1.13.5                   	|
+|:--------------------------------------------:	|:-------------------------------------------:	|:-------------------------------------:	|
+|            exptime ≤ -2147483647           	|             ⚠️<br>(Invalid Value)            	|                ⌛<br>(Expire)                	|
+|         -2147483647 < exptime < -1         	|                ⌛<br>(Expire)                	|                ⌛<br>(Expire)                	|
+|          0 < exptime ≤ 2147483647          	|                      ✅                      	|                      ✅                      	|
+|      2147483647 < exptime ≤ 4294967295     	|                ⌛<br>(Expire)                	|                      ✅                      	|
+| 4294967295 < exptime ≤ 9223372036854775807 	|             ⚠️<br>(Invalid Value)            	|                      ✅                      	|
+|        9223372036854775807 < exptime       	| ⛔<br>(CLIENT_ERROR bad command line format) 	| ⛔<br>(CLIENT_ERROR bad command line format) 	|
+
 ### ASCII 형태로 전달받은 exptime에 대한 서버의 동작 방식
 
 1. ASCII 문자열 형태의 exptime 수신
