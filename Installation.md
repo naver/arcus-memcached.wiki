@@ -1,5 +1,5 @@
-arcus-memcached 1.13.5 버전 기준의 설치 방법을 설명합니다.
-
+arcus-memcached 1.13.5 버전부터 [libevent](http://libevent.org)와 [arcus-zookeeper C client](https://github.com/naver/arcus-zookeeper/tree/arcus-3.5.9/zookeeper-client/zookeeper-client-c) 의존성을 포함하는 tarball 파일을 제공합니다.  
+arcus-memcached 1.13.5 버전의 tarball 파일을 이용한 설치 방법을 설명합니다.
 # Quickstart
 아래 명령을 실행하면 홈 디렉토리 하위에 arcus-memcached가 설치됩니다.
 ```
@@ -9,7 +9,7 @@ export ARCUS_MEMCACHED_INSTALL_PATH="$HOME/arcus-memcached"
 wget https://github.com/naver/arcus-memcached/releases/download/1.13.5/arcus-memcached-1.13.5.tar.gz
 tar -zxvf arcus-memcached-1.13.5.tar.gz
 
-# Install dependencies
+# Install dependencies of libevent and arcus-zookeeper C client.
 cd arcus-memcached-1.13.5
 ./deps/install.sh ${ARCUS_MEMCACHED_INSTALL_PATH}
 
@@ -37,8 +37,9 @@ tar -zxvf arcus-memcached-1.13.5.tar.gz
 ```
 
 ## 2. Install dependencies
-arcus-memcached는 [libevent](http://libevent.org)와 [arcus-zookeeper](https://github.com/naver/arcus-zookeeper) 라이브러리를 사용하고 있습니다.  
-두 라이브러리는 `deps` 디렉토리 하위에 `.tar.gz` 파일로 포함되어 있고, 원하는 경로에 일괄 설치하기 위한 스크립트를 제공하고 있습니다.
+arcus-memcached는 [libevent](http://libevent.org)와 [arcus-zookeeper C client](https://github.com/naver/arcus-zookeeper/tree/arcus-3.5.9/zookeeper-client/zookeeper-client-c) 라이브러리를 사용하고 있습니다.  
+두 라이브러리는 `deps` 디렉토리 하위에 `.tar.gz` 파일로 포함되어 있고, 원하는 경로에 일괄 설치하기 위한 스크립트를 제공하고 있습니다.  
+아래와 같이 설치 경로를 주어 `install.sh` 스크립트를 수행하여, 한번에 모든 의존성 라이브리리를 설치할 수 있습니다.
 ```
 cd arcus-memcached-1.13.5
 ./deps/install.sh <target path>
@@ -62,14 +63,12 @@ ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: END
 ### configure
 ```
 ./configure --enable-zk-integration
-            [--enable-zk-reconfig]
             [--prefix=<target path>]
             [--with-libevent=<libevent installed path>]
             [--with-zookeeper=<arcus-zookeeper installed path>]
 ```
 configure의 각 속성 별 의미는 다음과 같습니다.
 - `--enable-zk-integration`: zookeeper clustering 기능을 사용하기 위해 반드시 필요합니다.
-- `--enable-zk-reconfig`: zookeeper reconfig 기능을 활성화합니다.
 - `--prefix`: memcached가 설치될 경로를 지정합니다.  
   생략하면 system default path에 설치합니다.
 - `--with-libevent`, `--with-zookeeper`: 각 라이브러리가 설치된 위치를 지정합니다.  
