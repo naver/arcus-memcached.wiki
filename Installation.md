@@ -1,8 +1,7 @@
-1.13.5 버전 이후로 추가된 arcus-memcached 설치 방법을 소개합니다.
-
-arcus-memcached 설치를 1.13.5 버전을 기준으로 설명합니다.
+arcus-memcached 1.13.5 버전 기준의 설치 방법을 설명합니다.
 
 # Quickstart
+아래 명령을 실행하면 홈 디렉토리 하위에 arcus-memcached가 설치됩니다.
 ```
 export ARCUS_MEMCACHED_INSTALL_PATH="$HOME/arcus-memcached"
 
@@ -19,9 +18,79 @@ cd arcus-memcached-1.13.5
 make
 make install
 ```
-터미널에서 위 명령을 순차 실행한 결과는 아래와 같습니다.
+
+
+# Install step by step
+
+## 0. Prerequisites
+빌드에 필요한 패키지를 설치합니다.
 ```
-~/arcus-memcached
+sudo yum install gcc make which libtool      # CentOS
+sudo apt-get install build-essential libtool # Ubuntu
+```
+
+## 1. Get source
+arcus-memcached는 다음 명령을 통해 다운받을 수 있습니다.
+```
+wget https://github.com/naver/arcus-memcached/releases/download/1.13.5/arcus-memcached-1.13.5.tar.gz
+tar -zxvf arcus-memcached-1.13.5.tar.gz
+```
+
+## 2. Install dependencies
+arcus-memcached는 [libevent](http://libevent.org)와 [arcus-zookeeper](https://github.com/naver/arcus-zookeeper) 라이브러리를 사용하고 있습니다.  
+두 라이브러리는 `deps` 디렉토리 하위에 `.tar.gz` 파일로 포함되어 있고, 원하는 경로에 일괄 설치하기 위한 스크립트를 제공하고 있습니다.
+```
+cd arcus-memcached-1.13.5
+./deps/install.sh <target path>
+```
+라이브러리가 정상 설치되면 아래와 같이 출력됩니다. `install.log`에서 자세한 로그를 확인하실 수 있습니다.
+```
+---------------------------------------------------
+ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: START
+---------------------------------------------------
+INSTALL PATH : <target path>
+LOG PATH : <current path>/deps/install.log
+---------------------------------------------------
+[libevent-2.1.12-stable installation] .. SUCCEED
+[arcus-zookeeper-3.5.9-p3 installation] .. SUCCEED
+---------------------------------------------------
+ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: END
+---------------------------------------------------
+```
+
+## 3. Build
+### configure
+```
+./configure --enable-zk-integration
+            [--enable-zk-reconfig]
+            [--prefix=<target path>]
+            [--with-libevent=<libevent installed path>]
+            [--with-zookeeper=<arcus-zookeeper installed path>]
+```
+configure의 각 속성 별 의미는 다음과 같습니다.
+- `--enable-zk-integration`: zookeeper clustering 기능을 사용하기 위해 반드시 필요합니다.
+- `--enable-zk-reconfig`: zookeeper reconfig 기능을 활성화합니다.
+- `--prefix`: memcached가 설치될 경로를 지정합니다.  
+  생략하면 system default path에 설치합니다.
+- `--with-libevent`, `--with-zookeeper`: 각 라이브러리가 설치된 위치를 지정합니다.  
+  생략하면 `--prefix` 위치와 system default path에서 필요한 라이브러리를 탐색합니다.
+
+`config.log`에서 자세한 로그를 확인하실 수 있습니다.
+### make
+`configure` 수행한 이후에는 `make` 명령을 통해 바이너리를 빌드합니다.
+```
+make
+```
+
+## 2. Install
+```
+make install
+```
+`make` 후 `make install` 수행하면 configure에서 설정한 경로에 arcus-memcached가 설치됩니다.  
+`make install` 수행 이후에는 빌드에 사용한 소스파일 제거를 고려할 수 있습니다.
+
+```
+<target path>
 ├── arcus-memcached-1.13.5.tar.gz
 ├── bin
 │   ├── memcached
@@ -47,66 +116,6 @@ make install
     ├── *.h
     └── ...
 ```
-
-# Install step by step
-arcus-memcached는 다음 명령을 통해 다운받을 수 있습니다.
-```
-wget https://github.com/naver/arcus-memcached/releases/download/1.13.5/arcus-memcached-1.13.5.tar.gz
-tar -zxvf arcus-memcached-1.13.5.tar.gz
-cd arcus-memcached-1.13.5
-```
-
-## 0. Install dependencies
-빌드를 위해 필요한 패키지를 설치합니다.
-```
-sudo yum install gcc make which libtool      # CentOS
-sudo apt-get install build-essential libtool # Ubuntu
-```
-추가로 [libevent](http://libevent.org)와 [arcus-zookeeper](https://github.com/naver/arcus-zookeeper) 라이브러리를 설치해야 합니다.  
-두 라이브러리는 `deps` 디렉토리 하위에 `.tar.gz` 파일로 포함되어 있고, 원하는 경로에 일괄 설치하기 위한 스크립트를 제공하고 있습니다.
-```
-./deps/install.sh <target path>
-```
-라이브러리가 정상 설치되면 아래와 같이 출력됩니다.
-```
----------------------------------------------------
-ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: START
----------------------------------------------------
-INSTALL PATH : ...
-LOG PATH : .../deps/install.log
----------------------------------------------------
-[libevent-2.1.12-stable installation] .. SUCCEED
-[arcus-zookeeper-3.5.9-p3 installation] .. SUCCEED
----------------------------------------------------
-ARCUS MEMCACHED DEPENDENCIES BUILD & INSTALL: END
----------------------------------------------------
-```
-
-## 1. Build
-```
-./configure --enable-zk-integration
-            [--prefix=<target path>]
-            [--with-libevent=<libevent installed path>]
-            [--with-zookeeper=<arcus-zookeeper installed path>]
-```
-configure의 각 속성 별 의미는 다음과 같습니다.
-- `--enable-zk-integration`: zookeeper clustering 기능을 사용하기 위해 반드시 필요합니다.
-- `--prefix`: memcached가 설치될 경로를 지정합니다.  
-  생략하면 system default path에 설치하기 위한 root 권한이 필요할 수 있습니다.
-- `--with-libevent`, `--with-zookeeper`: 각 라이브러리가 설치된 위치를 지정합니다.  
-  생략하면 `--prefix` 위치와 system default path에서 필요한 라이브러리를 탐색합니다.
-
-```
-make
-```
-configure 이후에는 `make` 명령을 통해 바이너리를 빌드합니다.
-
-## 2. Install
-```
-make install
-```
-`make` 후 `make install` 수행하면 configure에서 설정한 경로에 arcus-memcached가 설치됩니다.  
-`make install` 수행 이후에는 빌드에 사용한 소스파일 제거를 고려할 수 있습니다.
 
 ```
 <target path>/bin/memcached -E <target path>/lib/default_engine.so -p 11211 -v
