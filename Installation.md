@@ -82,16 +82,13 @@ configure의 각 속성 별 의미는 다음과 같습니다.
 make
 ```
 
-## 2. Install
+## 4. Install
 ```
 make install
 ```
-`make` 후 `make install` 수행하면 configure에서 설정한 경로에 arcus-memcached가 설치됩니다.  
-`make install` 수행 이후에는 빌드에 사용한 소스파일 제거를 고려할 수 있습니다.
-
+`make` 후 `make install` 수행하면 configure에서 설정한 경로에 아래와 같이 arcus-memcached가 설치됩니다.  
 ```
 <target path>
-├── arcus-memcached-1.13.5.tar.gz
 ├── bin
 │   ├── memcached
 │   └── ...
@@ -106,21 +103,17 @@ make install
 │   ├── libevent.so
 │   ├── libzookeeper_mt.so
 │   └── ...
-├── share
-│   └── ...
-└── src
-    ├── Makefile
-    ├── configure
-    ├── config.log
-    ├── *.c
-    ├── *.h
+└── share
     └── ...
 ```
+`make install` 수행 이후에는 빌드에 사용한 소스파일 제거를 고려할 수 있습니다.
 
+## Run
+설치가 정상 완료되었다면 아래와 같은 명령으로 캐시 서버를 실행할 수 있습니다. 구동 옵션에 관한 내용은 [구동 옵션 wiki](https://github.com/naver/arcus-memcached/wiki/memcached-구동-옵션)를 참고 바랍니다.
 ```
 <target path>/bin/memcached -E <target path>/lib/default_engine.so -p 11211 -v
 ```
-설치가 정상 완료되었다면 위와 같은 명령으로 캐시 서버를 실행할 수 있습니다. 구동 옵션에 관한 내용은 [구동 옵션 wiki](https://github.com/naver/arcus-memcached/wiki/memcached-구동-옵션)를 참고 바랍니다.
+
 
 # ETC
 ### git clone
@@ -141,8 +134,3 @@ git clone https://github.com/naver/arcus-memcached.git
 cd arcus-memcached
 ./config/autorun.sh
 ```
-
-### Log
-설치 과정에서 생성되는 로그는 다음과 같습니다.
-- `deps/install.sh` => `deps/install.log`
-- `configure` => `config.log`
