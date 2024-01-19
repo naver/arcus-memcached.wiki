@@ -1,15 +1,20 @@
 1.13.5 버전 이후로 추가된 arcus-memcached 설치 방법을 소개합니다.
 
+arcus-memcached 설치를 1.13.5 버전을 기준으로 설명합니다.
+
 # Quickstart
 ```
 export ARCUS_MEMCACHED_INSTALL_PATH="$HOME/arcus-memcached"
 
-mkdir -p ${ARCUS_MEMCACHED_INSTALL_PATH}/src
-cd ${ARCUS_MEMCACHED_INSTALL_PATH}
+# Download arcus-memcached tarball.
 wget https://github.com/naver/arcus-memcached/releases/download/1.13.5/arcus-memcached-1.13.5.tar.gz
-tar -zxvf arcus-memcached-1.13.5.tar.gz -C src --strip-components 1
-cd src
+tar -zxvf arcus-memcached-1.13.5.tar.gz
+
+# Install dependencies
+cd arcus-memcached-1.13.5
 ./deps/install.sh ${ARCUS_MEMCACHED_INSTALL_PATH}
+
+# Build & Install arcus-memcached
 ./configure --enable-zk-integration --prefix=${ARCUS_MEMCACHED_INSTALL_PATH}
 make
 make install
