@@ -47,6 +47,12 @@
 | `-C` | Disable use of CAS |  |  |
 | `-I` | Override the size of each slab page. Adjusts max item size | 1mb | min: 1k, max: 128m |
 
+## Zookeeper 관련 옵션
+
+| 옵션 | 설명 | 기본값 | 기타 |
+| --- | --- | --- | --- |
+| `-z <ensemble_list>` | zookeeper 앙상블 서버 리스트 주소 |  | `,` 로 주소를 구분 |
+| `-o <num>` | zookeeper session timeout 설정 | 0 | 10보다 크고, 2000보다 작아야 반영 |
 ## 기타
 현재 engine 관련 설정은 `-e` 옵션을 활용한 config file 지정, 다른 구동 옵션을 활용한 설정, 환경변수에서 읽어오는 방법 등 다양한 방법을 사용하고 있다.  
 현재 방법들 중 환경변수는 사용자 관점에서 관리하기가 어렵고, 구동 옵션에서는 엔진 관련 설정과 다른 설정이 명확히 드러나지 않는다는 문제가 있다.  
